@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horizon Checker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(45deg, #0f0c29, #302b63, #24243e);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        .background-circles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            opacity: 0.4;
+            filter: blur(80px);
+            animation: float 10s infinite ease-in-out alternate;
+        }
+
+        .circle:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -50px;
+            left: -50px;
+        }
+
+        .circle:nth-child(2) {
+            width: 400px;
+            height: 400px;
+            bottom: -100px;
+            right: -100px;
+            background: linear-gradient(to right, #43e97b, #38f9d7);
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        input:focus {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            border-color: #00f2fe;
+        }
+
+        .status-container {
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #00f2fe;
+        }
+
+        .limit-reached {
+            color: #ff4b4b;
+        }
+
+        .error-message {
+            color: #ff4b4b;
+            margin-top: 15px;
+            display: none;
+            font-size: 14px;
+            background: rgba(255, 75, 75, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .loader {
+            display: none;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid #00f2fe;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer-link {
+            display: block;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .footer-link:hover {
+            color: #00f2fe;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="background-circles">
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+
+    <div class="glass-card">
+        <h1>Horizon Checker</h1>
+        
+        <div class="input-group">
+            <input type="text" id="username" placeholder="Enter Username..." autocomplete="off">
+        </div>
+
+        <div class="loader" id="loader"></div>
+
+        <div class="error-message" id="error">User not found</div>
+
+        <div class="status-container" id="status">
+            <div class="info-row">
+                <span class="info-label">Expiry Date</span>
+                <span class="info-value" id="expiry">--/--/----</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Limit</span>
+                <span class="info-value" id="limit">0</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Active</span>
+                <span class="info-value" id="active">0</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Remaining</span>
+                <span class="info-value" id="remaining">0 days</span>
+            </div>
+        </div>
+
+        <a href="/device" class="footer-link">Manage Device ID</a>
+    </div>
+
+    <script>
+        const input = document.getElementById('username');
+        const loader = document.getElementById('loader');
+        const error = document.getElementById('error');
+        const status = document.getElementById('status');
+        
+        const expiryEl = document.getElementById('expiry');
+        const limitEl = document.getElementById('limit');
+        const activeEl = document.getElementById('active');
+        const remainingEl = document.getElementById('remaining');
+
+        let debounceTimer;
+
+        input.addEventListener('input', (e) => {
+            clearTimeout(debounceTimer);
+            const val = e.target.value.trim();
+
+            if (!val) {
+                resetUI();
+                return;
+            }
+
+            debounceTimer = setTimeout(() => {
+                fetchData(val);
+            }, 600);
+        });
+
+        function resetUI() {
+            loader.style.display = 'none';
+            error.style.display = 'none';
+            status.style.display = 'none';
+        }
+
+        async function fetchData(username) {
+            resetUI();
+            loader.style.display = 'block';
+
+            try {
+                const res = await fetch(`/api/check/${username}`);
+                if (!res.ok) throw new Error('Not found');
+                
+                const data = await res.json();
+                
+                expiryEl.textContent = data.expiry_date;
+                limitEl.textContent = data.connection_limit;
+                activeEl.textContent = data.active_connections;
+                remainingEl.textContent = data.time_remaining;
+
+                if (data.active_connections >= data.connection_limit) {
+                    activeEl.classList.add('limit-reached');
+                } else {
+                    activeEl.classList.remove('limit-reached');
+                }
+
+                loader.style.display = 'none';
+                status.style.display = 'flex';
+            } catch (err) {
+                loader.style.display = 'none';
+                error.style.display = 'block';
+            }
+        }
+    </script>
+
+</body>
+</html>
